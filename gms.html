@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/sql-wasm.min.js"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto p-4">
+        <h1 class="text-3xl font-bold mb-6 text-center">Gym Management System</h1>
+
+        <!-- Navigation Tabs -->
+        <div class="flex justify-center mb-4">
+            <button onclick="showSection('members')" class="px-4 py-2 bg-blue-500 text-white rounded-l hover:bg-blue-600">Members</button>
+            <button onclick="showSection('payments')" class="px-4 py-2 bg-blue-500 text-white hover:bg-blue-600">Payments</button>
+            <button onclick="showSection('schedules')" class="px-4 py-2 bg-blue-500 text-white hover:bg-blue-600">Schedules</button>
+            <button onclick="showSection('mealPlans')" class="px-4 py-2 bg-blue-500 text-white hover:bg-blue-600">Meal Plans</button>
+            <button onclick="showSection('notices')" class="px-4 py-2 bg-blue-500 text-white rounded-r hover:bg-blue-600">Notices</button>
+        </div>
+
+        <!-- Members Section -->
+        <div id="members" class="section hidden">
+            <h2 class="text-2xl font-semibold mb-4">Manage Members</h2>
+            <div class="mb-4">
+                <input id="memberName" type="text" placeholder="Name" class="border p-2 mr-2">
+                <input id="memberEmail" type="email" placeholder="Email" class="border p-2 mr-2">
+                <input id="memberJoinDate" type="date" class="border p-2 mr-2">
+                <button onclick="addMember()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Add Member</button>
+            </div>
+            <table class="w-full border">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">ID</th>
+                        <th class="border p-2">Name</th>
+                        <th class="border p-2">Email</th>
+                        <th class="border p-2">Join Date</th>
+                        <th class="border p-2">Status</th>
+                        <th class="border p-2">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="memberTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Payments Section -->
+        <div id="payments" class="section hidden">
+            <h2 class="text-2xl font-semibold mb-4">Payment Records</h2>
+            <div class="mb-4">
+                <select id="paymentMemberId" class="border p-2 mr-2"></select>
+                <input id="paymentAmount" type="number" placeholder="Amount" class="border p-2 mr-2">
+                <input id="paymentDate" type="date" class="border p-2 mr-2">
+                <button onclick="addPayment()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Add Payment</button>
+            </div>
+            <table class="w-full border">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Member</th>
+                        <th class="border p-2">Amount</th>
+                        <th class="border p-2">Date</th>
+                        <th class="border p-2">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Schedules Section -->
+        <div id="schedules" class="section hidden">
+            <h2 class="text-2xl font-semibold mb-4">Workout Schedules</h2>
+            <div class="mb-4">
+                <select id="scheduleMemberId" class="border p-2 mr-2"></select>
+                <input id="scheduleDay" type="text" placeholder="Day (e.g., Monday)" class="border p-2 mr-2">
+                <input id="scheduleWorkout" type="text" placeholder="Workout Details" class="border p-2 mr-2">
+                <button onclick="addSchedule()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Add Schedule</button>
+            </div>
+            <table class="w-full border">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Member</th>
+                        <th class="border p-2">Day</th>
+                        <th class="border p-2">Workout</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Meal Plans Section -->
+        <div id="mealPlans" class="section hidden">
+            <h2 class="text-2xl font-semibold mb-4">Meal Plans</h2>
+            <div class="mb-4">
+                <select id="mealPlanMemberId" class="border p-2 mr-2"></select>
+                <input id="mealPlanDay" type="text" placeholder="Day (e.g., Monday)" class="border p-2 mr-2">
+                <input id="mealPlanDetails" type="text" placeholder="Meal Details" class="border p-2 mr-2">
+                <button onclick="addMealPlan()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Add Meal Plan</button>
+            </div>
+            <table class="w-full border">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="border p-2">Member</th>
+                        <th class="border p-2">Day</th>
+                        <th class="border p-2">Meal Plan</th>
+                    </tr>
+                </thead>
+                <tbody id="mealPlanTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Notices Section -->
+        <div id="notices" class="section hidden">
+            <h2 class="text-2xl font-semibold mb-4">Notices</h2>
+            <div class="mb-4">
+                <input id="noticeTitle" type="text" placeholder="Notice Title" class="border p-2 mr-2">
+                <textarea id="noticeContent" placeholder="Notice Content" class="border p-2 mr-2"></textarea>
+                <button onclick="addNotice()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Add Notice</button>
+            </div>
+            <div id="noticeList"></div>
+        </div>
+    </div>
+
+    <script>
+        let db;
+
+        // Initialize SQLite database
+        async function initDB() {
+            const SQL = await initSqlJs({ locateFile: file => `https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/${file}` });
+            db = new SQL.Database();
+            db.run(`
+                CREATE TABLE members (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT,
+                    email TEXT,
+                    joinDate TEXT,
+                    status TEXT
+                );
+                CREATE TABLE payments (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    memberId INTEGER,
+                    amount REAL,
+                    date TEXT,
+                    status TEXT
+                );
+                CREATE TABLE schedules (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    memberId INTEGER,
+                    day TEXT,
+                    workout TEXT
+                );
+                CREATE TABLE meal_plans (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    memberId INTEGER,
+                    day TEXT,
+                    details TEXT
+                );
+                CREATE TABLE notices (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT,
+                    content TEXT,
+                    date TEXT
+                );
+            `);
+            loadAllData();
+        }
+
+        // Show specific section
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => section.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden');
+        }
+
+        // Load all data
+        function loadAllData() {
+            loadMembers();
+            loadPayments();
+            loadSchedules();
+            loadMealPlans();
+            loadNotices();
+        }
+
+        // Load members
+        function loadMembers() {
+            const result = db.exec("SELECT * FROM members");
+            const tbody = document.getElementById('memberTable');
+            tbody.innerHTML = '';
+            if (result[0]) {
+                result[0].values.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="border p-2">${row[0]}</td>
+                        <td class="border p-2">${row[1]}</td>
+                        <td class="border p-2">${row[2]}</td>
+                        <td class="border p-2">${row[3]}</td>
+                        <td class="border p-2">${row[4]}</td>
+                        <td class="border p-2">
+                            <button onclick="updateMemberStatus(${row[0]}, 'Active')" class="bg-blue-500 text-white px-2 py-1 rounded">Activate</button>
+                            <button onclick="updateMemberStatus(${row[0]}, 'Inactive')" class="bg-red-500 text-white px-2 py-1 rounded">Deactivate</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                updateMemberDropdowns();
+            }
+        }
+
+        // Update member dropdowns
+        function updateMemberDropdowns() {
+            const result = db.exec("SELECT id, name FROM members");
+            const dropdowns = ['paymentMemberId', 'scheduleMemberId', 'mealPlanMemberId'];
+            dropdowns.forEach(dropdownId => {
+                const select = document.getElementById(dropdownId);
+                select.innerHTML = '<option value="">Select Member</option>';
+                if (result[0]) {
+                    result[0].values.forEach(row => {
+                        const option = document.createElement('option');
+                        option.value = row[0];
+                        option.textContent = row[1];
+                        select.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        // Add member
+        function addMember() {
+            const name = document.getElementById('memberName').value;
+            const email = document.getElementById('memberEmail').value;
+            const joinDate = document.getElementById('memberJoinDate').value;
+            if (name && email && joinDate) {
+                db.run("INSERT INTO members (name, email, joinDate, status) VALUES (?, ?, ?, ?)", [name, email, joinDate, 'Active']);
+                loadMembers();
+                document.getElementById('memberName').value = '';
+                document.getElementById('memberEmail').value = '';
+                document.getElementById('memberJoinDate').value = '';
+            } else {
+                alert('Please fill all fields');
+            }
+        }
+
+        // Update member status
+        function updateMemberStatus(id, status) {
+            db.run("UPDATE members SET status = ? WHERE id = ?", [status, id]);
+            loadMembers();
+        }
+
+        // Load payments
+        function loadPayments() {
+            const result = db.exec(`
+                SELECT p.id, m.name, p.amount, p.date, p.status
+                FROM payments p
+                JOIN members m ON p.memberId = m.id
+            `);
+            const tbody = document.getElementById('paymentTable');
+            tbody.innerHTML = '';
+            if (result[0]) {
+                result[0].values.forEach(row => {
+                    const status = new Date(row[3]) < new Date() ? 'Overdue' : 'Paid';
+                    db.run("UPDATE payments SET status = ? WHERE id = ?", [status, row[0]]);
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="border p-2">${row[1]}</td>
+                        <td class="border p-2">${row[2]}</td>
+                        <td class="border p-2">${row[3]}</td>
+                        <td class="border p-2">${status}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // Add payment
+        function addPayment() {
+            const memberId = document.getElementById('paymentMemberId').value;
+            const amount = document.getElementById('paymentAmount').value;
+            const date = document.getElementById('paymentDate').value;
+            if (memberId && amount && date) {
+                db.run("INSERT INTO payments (memberId, amount, date, status) VALUES (?, ?, ?, ?)", [memberId, amount, date, 'Paid']);
+                loadPayments();
+                document.getElementById('paymentMemberId').value = '';
+                document.getElementById('paymentAmount').value = '';
+                document.getElementById('paymentDate').value = '';
+            } else {
+                alert('Please fill all fields');
+            }
+        }
+
+        // Load schedules
+        function loadSchedules() {
+            const result = db.exec(`
+                SELECT s.id, m.name, s.day, s.workout
+                FROM schedules s
+                JOIN members m ON s.memberId = m.id
+            `);
+            const tbody = document.getElementById('scheduleTable');
+            tbody.innerHTML = '';
+            if (result[0]) {
+                result[0].values.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="border p-2">${row[1]}</td>
+                        <td class="border p-2">${row[2]}</td>
+                        <td class="border p-2">${row[3]}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // Add schedule
+        function addSchedule() {
+            const memberId = document.getElementById('scheduleMemberId').value;
+            const day = document.getElementById('scheduleDay').value;
+            const workout = document.getElementById('scheduleWorkout').value;
+            if (memberId && day && workout) {
+                db.run("INSERT INTO schedules (memberId, day, workout) VALUES (?, ?, ?)", [memberId, day, workout]);
+                loadSchedules();
+                document.getElementById('scheduleMemberId').value = '';
+                document.getElementById('scheduleDay').value = '';
+                document.getElementById('scheduleWorkout').value = '';
+            } else {
+                alert('Please fill all fields');
+            }
+        }
+
+        // Load meal plans
+        function loadMealPlans() {
+            const result = db.exec(`
+                SELECT mp.id, m.name, mp.day, mp.details
+                FROM meal_plans mp
+                JOIN members m ON mp.memberId = m.id
+            `);
+            const tbody = document.getElementById('mealPlanTable');
+            tbody.innerHTML = '';
+            if (result[0]) {
+                result[0].values.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="border p-2">${row[1]}</td>
+                        <td class="border p-2">${row[2]}</td>
+                        <td class="border p-2">${row[3]}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // Add meal plan
+        function addMealPlan() {
+            const memberId = document.getElementById('mealPlanMemberId').value;
+            const day = document.getElementById('mealPlanDay').value;
+            const details = document.getElementById('mealPlanDetails').value;
+            if (memberId && day && details) {
+                db.run("INSERT INTO meal_plans (memberId, day, details) VALUES (?, ?, ?)", [memberId, day, details]);
+                loadMealPlans();
+                document.getElementById('mealPlanMemberId').value = '';
+                document.getElementById('mealPlanDay').value = '';
+                document.getElementById('mealPlanDetails').value = '';
+            } else {
+                alert('Please fill all fields');
+            }
+        }
+
+        // Load notices
+        function loadNotices() {
+            const result = db.exec("SELECT * FROM notices");
+            const noticeList = document.getElementById('noticeList');
+            noticeList.innerHTML = '';
+            if (result[0]) {
+                result[0].values.forEach(row => {
+                    const div = document.createElement('div');
+                    div.className = 'border p-4 mb-2';
+                    div.innerHTML = `
+                        <h3 class="text-lg font-semibold">${row[1]}</h3>
+                        <p>${row[2]}</p>
+                        <p class="text-sm text-gray-500">Posted on: ${row[3]}</p>
+                    `;
+                    noticeList.appendChild(div);
+                });
+            }
+        }
+
+        // Add notice
+        function addNotice() {
+            const title = document.getElementById('noticeTitle').value;
+            const content = document.getElementById('noticeContent').value;
+            const date = new Date().toISOString().split('T')[0];
+            if (title && content) {
+                db.run("INSERT INTO notices (title, content, date) VALUES (?, ?, ?)", [title, content, date]);
+                loadNotices();
+                document.getElementById('noticeTitle').value = '';
+                document.getElementById('noticeContent').value = '';
+            } else {
+                alert('Please fill all fields');
+            }
+        }
+
+        // Initialize the app
+        initDB();
+        showSection('members');
+    </script>
+</body>
+</html>
